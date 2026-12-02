@@ -9,19 +9,20 @@
         </button>
 
         <!-- Menu -->
+        <?php $currentUri = trim(uri_string(), '/'); ?>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav mx-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= base_url('dashboard') ?>">Beranda</a>
+                    <a class="nav-link <?= ($currentUri === '' || $currentUri === 'dashboard') ? 'active' : '' ?>" href="<?= base_url('dashboard') ?>">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= base_url('videos') ?>">Daftar Video</a>
+                    <a class="nav-link <?= (str_starts_with($currentUri, 'videos') || str_starts_with($currentUri, 'content/view')) ? 'active' : '' ?>" href="<?= base_url('videos') ?>">Daftar Video</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= base_url('artikel') ?>">Artikel</a>
+                    <a class="nav-link <?= str_starts_with($currentUri, 'artikel') ? 'active' : '' ?>" href="<?= base_url('artikel') ?>">Artikel</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= base_url('about') ?>">Tentang</a>
+                    <a class="nav-link <?= str_starts_with($currentUri, 'about') ? 'active' : '' ?>" href="<?= base_url('about') ?>">Tentang</a>
                 </li>
             </ul>
 

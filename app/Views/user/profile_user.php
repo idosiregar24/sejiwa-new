@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/css/dashboard_user.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/layoutsCss/navbar.css') ?>">
     <title>Dashboard SeJiwa</title>
     <style>
         .header {

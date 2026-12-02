@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tentang - SEJIWA</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="<?= base_url('assets/css/layoutsCss/navbar.css') ?>">
   <style>
     .hero {
       background: linear-gradient(to right, #f8cdda, #f1a7f1);
       color: #333;
-      padding: 80px 0;
+      padding: 120px 0 80px;
     }
     .hero h1 {
       font-size: 3rem;
