@@ -42,6 +42,7 @@
             
     
     <form action="<?= base_url('login') ?>" method="post">
+        <?= csrf_field() ?>
                 <!-- Email / No HP -->
                 <div class="form-group">
                     <label for="email" class="label-text">Email/No HP <span class="required">*</span></label>

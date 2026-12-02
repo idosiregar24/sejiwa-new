@@ -561,7 +561,11 @@
       // Event klik tombol like
       btn.addEventListener("click", function () {
         fetch(`/content/like/${contentId}`, {
-          method: "POST"
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "<?= csrf_header() ?>": "<?= csrf_hash() ?>"
+          }
         })
           .then(res => res.json())
           .then(data => {

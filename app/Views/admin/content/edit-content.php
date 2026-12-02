@@ -70,6 +70,7 @@
     </h2>
 
     <form action="<?= base_url('content/update/'.$content['id']) ?>" method="post" enctype="multipart/form-data">
+      <?= csrf_field() ?>
 
       <!-- Kategori -->
       <div class="mb-6">

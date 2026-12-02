@@ -5,9 +5,18 @@ namespace App\Controllers;
 use App\Models\ContentModel;
 use App\Models\LikeModel;
 use App\Models\CommentsModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Files\UploadedFile;
 
 class ContentController extends BaseController
 {
+    private const ALLOWED_IMAGE_EXTS  = ['png', 'jpg', 'jpeg', 'webp'];
+    private const ALLOWED_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp'];
+    private const ALLOWED_AUDIO_EXTS  = ['mp3', 'wav', 'ogg', 'm4a', 'aac'];
+    private const ALLOWED_AUDIO_MIMES = [
+        'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav',
+        'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac',
+    ];
     protected $contentModel;
     protected $commentModel;
     protected $likeModel;
@@ -64,72 +73,80 @@ class ContentController extends BaseController
 
     public function store()
     {
-        $type = $this->request->getPost('type');
-        $title = $this->request->getPost('title');
+        $type     = $this->request->getPost('type');
+        $title    = $this->request->getPost('title');
         $category = $this->request->getPost('category');
-        $body = $this->request->getPost('body');
-        $status = $this->request->getPost('status');
+        $body     = $this->request->getPost('body');
+        $status   = $this->request->getPost('status');
 
-        // Tentukan folder upload
-        $uploadDir = FCPATH . 'uploads/';
         $filePath = null;
 
         // ===== 1. Video via Resumable.js =====
-        $videoPath = $this->request->getPost('video_path');
-        if (!empty($videoPath)) {
+        $videoPath = $this->sanitizeResumablePath((string) $this->request->getPost('video_path'));
+        if ($videoPath !== null) {
             $filePath = $videoPath;
-            $type = 'Video';
+            $type     = 'Video';
         }
 
         // ===== 2. Infografis / Audio =====
-        if ($type === 'Infografis' && $this->request->getFile('infographic')->isValid()) {
-            $file = $this->request->getFile('infographic');
-            $newName = uniqid() . '_' . $file->getName();
-            if (!is_dir($uploadDir . 'infografis/')) {
-                mkdir($uploadDir . 'infografis/', 0777, true);
+        if ($type === 'Infografis') {
+            $infographicFile = $this->request->getFile('infographic');
+            if ($infographicFile !== null && $infographicFile->getError() !== UPLOAD_ERR_NO_FILE) {
+                $moved = $this->moveValidatedUpload(
+                    $infographicFile,
+                    'infografis',
+                    self::ALLOWED_IMAGE_EXTS,
+                    self::ALLOWED_IMAGE_MIMES
+                );
+                if ($moved === null) {
+                    return redirect()->back()->withInput()->with('error', 'File infografis tidak valid atau format tidak diizinkan.');
+                }
+                $filePath = $moved;
             }
-            $file->move($uploadDir . 'infografis/', $newName);
-            $filePath = 'uploads/infografis/' . $newName;
-
         } elseif ($type === 'Audio') {
-            // Ambil path dari Resumable.js
-            $audioPath = $this->request->getPost('audio_path');
-            if (!empty($audioPath)) {
+            $audioPath = $this->sanitizeResumablePath((string) $this->request->getPost('audio_path'));
+            if ($audioPath !== null) {
                 $filePath = $audioPath;
             } else {
-                // fallback kalau upload manual
-                $file = $this->request->getFile('audio');
-                if ($file && $file->isValid()) {
-                    $newName = uniqid() . '_' . $file->getName();
-                    if (!is_dir($uploadDir . 'audio/')) {
-                        mkdir($uploadDir . 'audio/', 0777, true);
+                $audioFile = $this->request->getFile('audio');
+                if ($audioFile !== null && $audioFile->getError() !== UPLOAD_ERR_NO_FILE) {
+                    $moved = $this->moveValidatedUpload(
+                        $audioFile,
+                        'audio',
+                        self::ALLOWED_AUDIO_EXTS,
+                        self::ALLOWED_AUDIO_MIMES
+                    );
+                    if ($moved === null) {
+                        return redirect()->back()->withInput()->with('error', 'File audio tidak valid atau format tidak diizinkan.');
                     }
-                    $file->move($uploadDir . 'audio/', $newName);
-                    $filePath = 'uploads/audio/' . $newName;
+                    $filePath = $moved;
                 }
             }
         }
 
         // ===== 3. Thumbnail (opsional) =====
         $thumbnailPath = null;
-        if ($this->request->getFile('thumbnail')->isValid()) {
-            $thumb = $this->request->getFile('thumbnail');
-            $thumbName = uniqid() . '_' . $thumb->getName();
-            $thumbDir = $uploadDir . 'thumbnail/';
-            if (!is_dir($thumbDir)) {
-                mkdir($thumbDir, 0777, true);
+        $thumbFile     = $this->request->getFile('thumbnail');
+        if ($thumbFile !== null && $thumbFile->getError() !== UPLOAD_ERR_NO_FILE) {
+            $movedThumb = $this->moveValidatedUpload(
+                $thumbFile,
+                'thumbnail',
+                self::ALLOWED_IMAGE_EXTS,
+                self::ALLOWED_IMAGE_MIMES
+            );
+            if ($movedThumb === null) {
+                return redirect()->back()->withInput()->with('error', 'File thumbnail tidak valid atau format tidak diizinkan.');
             }
-            $thumb->move($thumbDir, $thumbName);
-            $thumbnailPath = 'uploads/thumbnail/' . $thumbName;
+            $thumbnailPath = $movedThumb;
         }
 
         // ===== 4. Simpan satu record database =====
         $this->contentModel->insertContent([
-            'title' => $title,
-            'type' => $type,
-            'category' => $category,
-            'body' => $body,
-            'status' => $status,
+            'title'     => $title,
+            'type'      => $type,
+            'category'  => $category,
+            'body'      => $body,
+            'status'    => $status,
             'file_path' => $filePath,
             'thumbnail' => $thumbnailPath,
         ]);
@@ -137,20 +154,79 @@ class ContentController extends BaseController
         return redirect()->to('content-management');
     }
 
+    /**
+     * Validate extension and MIME type of an uploaded file and move it into public/uploads/<subdir>.
+     *
+     * @param list<string> $allowedExtensions
+     * @param list<string> $allowedMimeTypes
+     */
+    private function moveValidatedUpload(
+        UploadedFile $file,
+        string $subDir,
+        array $allowedExtensions,
+        array $allowedMimeTypes
+    ): ?string {
+        if (!$file->isValid() || $file->hasMoved()) {
+            return null;
+        }
+
+        $ext  = strtolower($file->getClientExtension());
+        $mime = strtolower((string) $file->getMimeType());
+
+        if (!in_array($ext, $allowedExtensions, true) || !in_array($mime, $allowedMimeTypes, true)) {
+            return null;
+        }
+
+        $targetDir = FCPATH . 'uploads/' . $subDir . '/';
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true)) {
+            return null;
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($targetDir, $newName);
+
+        return 'uploads/' . $subDir . '/' . $newName;
+    }
+
+    /**
+     * Ensure chunked upload path stays within uploads/video/ without path traversal.
+     */
+    private function sanitizeResumablePath(string $path): ?string
+    {
+        $path = trim(str_replace('\\', '/', $path));
+        if ($path === '' || str_contains($path, '..')) {
+            return null;
+        }
+        if (!str_starts_with($path, 'uploads/video/')) {
+            return null;
+        }
+
+        return $path;
+    }
+
     public function edit($id)
     {
-        $data['content'] = $this->contentModel->getContentById($id);
-        return view('admin/content/edit-content', $data);
+        $content = $this->contentModel->getContentById($id);
+        if (!$content) {
+            throw PageNotFoundException::forPageNotFound('Konten tidak ditemukan.');
+        }
+
+        return view('admin/content/edit-content', ['content' => $content]);
     }
 
     public function update($id)
     {
+        $content = $this->contentModel->getContentById($id);
+        if (!$content) {
+            throw PageNotFoundException::forPageNotFound('Konten tidak ditemukan.');
+        }
+
         $this->contentModel->updateContent($id, [
-            'title' => $this->request->getPost('title'),
-            'type' => $this->request->getPost('type'),
+            'title'    => $this->request->getPost('title'),
+            'type'     => $this->request->getPost('type'),
             'category' => $this->request->getPost('category'),
-            'body' => $this->request->getPost('body'),
-            'status' => $this->request->getPost('status'),
+            'body'     => $this->request->getPost('body'),
+            'status'   => $this->request->getPost('status'),
         ]);
 
         return redirect()->to('content-management');
@@ -170,6 +246,10 @@ class ContentController extends BaseController
     public function view($id)
     {
         $content = $this->contentModel->find($id);
+        if (!$content) {
+            throw PageNotFoundException::forPageNotFound('Konten tidak ditemukan.');
+        }
+
         $comments = $this->commentModel->where('content_id', $id)->findAll();
         $related = $this->contentModel->where('id !=', $id)
             ->orderBy('created_at', 'DESC')

@@ -84,12 +84,12 @@
                                                     title="Edit User">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <a href="<?= base_url('user/delete/' . $user['id']); ?>"
-                                                    class="btn btn-sm btn-danger"
-                                                    title="Hapus User"
-                                                    onclick="return confirm('Apakah Anda yakin ingin menghapus user ini?');">
-                                                    <i class="fas fa-trash-alt"></i>
-                                                </a>
+                                                <form action="<?= base_url('user/delete/' . $user['id']); ?>" method="post" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus user ini?');">
+                                                    <?= csrf_field() ?>
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Hapus User">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

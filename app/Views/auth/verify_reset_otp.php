@@ -190,6 +190,7 @@
                 method: "POST",
                 headers: {
                     "X-Requested-With": "XMLHttpRequest",
+                    "<?= csrf_header() ?>": "<?= csrf_hash() ?>",
                     "Content-Type": "application/x-www-form-urlencoded"
                 },
                 body: "<?= csrf_token() ?>=<?= csrf_hash() ?>"
@@ -244,7 +245,8 @@
             fetch("<?= base_url('verify-reset-otp') ?>", {
                 method: "POST",
                 headers: {
-                    "X-Requested-With": "XMLHttpRequest"
+                    "X-Requested-With": "XMLHttpRequest",
+                    "<?= csrf_header() ?>": "<?= csrf_hash() ?>"
                 },
                 body: formData
             })

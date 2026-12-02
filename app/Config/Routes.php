@@ -40,56 +40,40 @@ $routes->post('about', 'UserController::about');
 $routes->get('artikel', 'UserController::artikel');
 $routes->post('artikel', 'UserController::artikel');
 
-$routes->get('user_management', 'UserController::index');
-$routes->get('user/addForm', 'UserController::addForm');
-$routes->post('/user/store', 'UserController::store');
-$routes->get('/user/delete/(:num)', 'UserController::delete/$1');
-$routes->get('user/editForm/(:num)', 'UserController::editForm/$1');
-$routes->post('user/update/(:num)', 'UserController::update/$1');
+// Routes Untuk Admin (dilindungi filter admin)
+$routes->group('', ['filter' => 'admin'], static function ($routes) {
+    $routes->get('dashboard_admin', 'AdminController::dashboard_admin');
 
-//Routes Untuk AdminControllers
-$routes->get('dashboard_admin', 'AdminController::dashboard_admin');
-$routes->post('dashboard_admin', 'AdminController::dashboard_admin');
- 
-$routes->get('content-management', 'ContentController::index');
-$routes->post('content-management', 'ContentController::index');
+    $routes->get('user_management', 'UserController::index');
+    $routes->get('user/addForm', 'UserController::addForm');
+    $routes->post('user/store', 'UserController::store');
+    $routes->post('user/delete/(:num)', 'UserController::delete/$1');
+    $routes->get('user/editForm/(:num)', 'UserController::editForm/$1');
+    $routes->post('user/update/(:num)', 'UserController::update/$1');
 
-// Routes Untuk ForumController
-$routes->get('forum', 'ForumController::index');
-$routes->post('forum', 'ForumController::index');
-$routes->get('forum-management', 'ForumController::index');
-$routes->post('forum-management', 'ForumController::index');
+    $routes->get('content-management', 'ContentController::index');
+    $routes->get('content/content_form', 'ContentController::create');
+    $routes->post('content/store', 'ContentController::store');
+    $routes->get('content/edit/(:num)', 'ContentController::edit/$1');
+    $routes->post('content/update/(:num)', 'ContentController::update/$1');
+    $routes->post('content/delete/(:num)', 'ContentController::delete/$1');
 
-//Routes untuk ContentController
-$routes->get('content/content_form', 'ContentController::create');
-$routes->post('content/content_form', 'ContentController::create');
-$routes->post('content/store', 'ContentController::store');
+    $routes->get('forum', 'ForumController::index');
+    $routes->get('forum-management', 'ForumController::index');
 
-$routes->get('content/delete/(:num)', 'ContentController::delete/$1');
-$routes->post('content/delete/(:num)', 'ContentController::delete/$1');
+    $routes->post('upload_chunk', 'Upload::upload_chunk');
+});
 
-$routes->get('content/edit/(:num)', 'ContentController::edit/$1');
-$routes->post('content/edit/(:num)', 'ContentController::edit/$1');
+// Routes Untuk Pengguna Terautentikasi (dilindungi filter auth)
+$routes->group('', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('videos', 'ContentController::daftarVideos');
+    $routes->get('content/view/(:num)', 'ContentController::view/$1');
+    $routes->post('content/comment/(:num)', 'ContentController::comment/$1');
+    $routes->post('content/like/(:num)', 'ContentController::like/$1');
 
-$routes->get('content/update/(:num)', 'ContentController::update/$1');
-$routes->post('content/update/(:num)', 'ContentController::update/$1');
-
-$routes->get('content/view/(:num)', 'ContentController::view/$1');
-$routes->post('content/comment/(:num)', 'ContentController::comment/$1');
-$routes->post('content/like/(:num)', 'ContentController::like/$1');
-$routes->get('videos', 'ContentController::daftarVideos');
-
-
-// Routes untuk ProfileController
-$routes->get('profile', 'ProfileController::index');
-$routes->get('profile/edit', 'ProfileController::edit');
-$routes->post('profile/update', 'ProfileController::update');
-$routes->post('profile/updatePhoto', 'ProfileController::updatePhoto');
-
-//Routes Like dan Comment
-$routes->get('content/like/(:num)', 'ContentController::like/$1');
-
-//Routes Upload chunk
-$routes->post('upload_chunk', 'Upload::upload_chunk');
-$routes->get('content/like/(:num)', 'ContentController::like/$1');
+    $routes->get('profile', 'ProfileController::index');
+    $routes->get('profile/edit', 'ProfileController::edit');
+    $routes->post('profile/update', 'ProfileController::update');
+    $routes->post('profile/updatePhoto', 'ProfileController::updatePhoto');
+});
 

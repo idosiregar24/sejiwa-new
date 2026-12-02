@@ -99,6 +99,10 @@
 
     fetch("<?= base_url('verifyOtp') ?>", {
         method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "<?= csrf_header() ?>": "<?= csrf_hash() ?>"
+        },
         body: formData
     })
     .then(res => res.json())

@@ -113,7 +113,10 @@
                       <td class="text-nowrap"><?= esc($c['created_at']) ?></td>
                       <td class="text-nowrap">
                         <a href="<?= base_url('content/edit/'.$c['id']) ?>" class="btn btn-sm btn-warning">Edit</a>
-                        <a href="<?= base_url('content/delete/'.$c['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus konten ini?')">Hapus</a>
+                        <form action="<?= base_url('content/delete/'.$c['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Hapus konten ini?')">
+                          <?= csrf_field() ?>
+                          <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
                       </td>
                     </tr>
                   <?php endforeach ?>

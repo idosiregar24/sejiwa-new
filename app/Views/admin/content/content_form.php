@@ -56,6 +56,7 @@
 
       <div class="bg-white shadow-lg p-4 sm:p-6 md:p-8 rounded-lg">
         <form action="<?= base_url('content/store') ?>" method="post" enctype="multipart/form-data">
+          <?= csrf_field() ?>
           <div class="mb-6">
             <label for="type" class="block text-gray-700 font-semibold mb-2">Kategori Konten <span class="text-pink-500">*</span></label>
             <select name="type" id="type" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 transition-colors" required>
@@ -292,10 +293,12 @@
           simultaneousUploads: 3,
           testChunks: false,
           query: {
-            type: 'video'
+            type: 'video',
+            '<?= csrf_token() ?>': '<?= csrf_hash() ?>'
           },
           headers: {
-            'X-Requested-With': 'XMLHttpRequest'
+            'X-Requested-With': 'XMLHttpRequest',
+            '<?= csrf_header() ?>': '<?= csrf_hash() ?>'
           }
         });
 
@@ -344,8 +347,14 @@
     chunkSize: 10 * 1024 * 1024, // 10MB
     simultaneousUploads: 3,
     testChunks: false,
-    query: { type: 'audio' },
-    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    query: {
+      type: 'audio',
+      '<?= csrf_token() ?>': '<?= csrf_hash() ?>'
+    },
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      '<?= csrf_header() ?>': '<?= csrf_hash() ?>'
+    }
   });
 
   audioUploader.assignDrop(document.getElementById('audio-dropzone'));

@@ -29,7 +29,9 @@
                     <li><a href="<?= base_url('dashboard') ?>"><i class="bi bi-chevron-right me-1"></i>Beranda</a></li>
                     <li><a href="<?= base_url('artikel') ?>"><i class="bi bi-chevron-right me-1"></i>Artikel Edukasi</a></li>
                     <li><a href="<?= base_url('daftar-video') ?>"><i class="bi bi-chevron-right me-1"></i>Video Edukatif</a></li>
-                    <li><a href="<?= base_url('forum') ?>"><i class="bi bi-chevron-right me-1"></i>Forum Komunitas</a></li>
+                    <?php if (session()->get('isLoggedIn') && strtolower(trim((string) session()->get('role'))) === 'admin'): ?>
+                        <li><a href="<?= base_url('forum') ?>"><i class="bi bi-chevron-right me-1"></i>Forum Komunitas</a></li>
+                    <?php endif; ?>
                     <li><a href="<?= base_url('dashboard#bisikan-ibu') ?>"><i class="bi bi-chevron-right me-1"></i>Bisikan Ibu</a></li>
                 </ul>
             </div>

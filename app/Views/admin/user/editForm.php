@@ -64,6 +64,7 @@
 
             <div class="bg-white shadow-lg p-4 sm:p-6 md:p-8 rounded-lg">
                 <form action="<?= base_url('user/update/' . $user['id']) ?>" method="post">
+                    <?= csrf_field() ?>
                     <!-- Nama Lengkap -->
                     <div class="mb-6">
                         <label class="block text-gray-700 font-semibold mb-2">Nama Lengkap <span class="text-pink-500">*</span></label>
